@@ -2,11 +2,19 @@ import { requireData, requireUser, supabase } from './base'
 
 export const tenantService = {
   async list() {
-    return requireData(await supabase
+    const user = await requireUser()
+    const profile = requireData(await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single())
+    let query = supabase
       .from('profiles')
       .select('id,full_name,phone,avatar_path,role,tenant_details(*)')
       .eq('role', 'tenant')
-      .order('full_name'))
+      .order('full_name')
+    if (profile.role === 'tenant') query = query.eq('id', user.id)
+    return requireData(await query)
   },
 
   async get(id) {

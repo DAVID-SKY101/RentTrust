@@ -11,6 +11,7 @@ const navItems = [
   { label: 'Properties', icon: Building2, to: '/properties' },
   { label: 'Buildings & Units', icon: Building2, to: '/buildings-units' },
   { label: 'Tenants', icon: Users, to: '/tenants' },
+  { label: 'Manager Invitations', icon: Users, to: '/manager-invitations' },
   { label: 'Leases', icon: FileText, to: '/leases' },
   { label: 'Rent Management', icon: WalletCards, to: '/rent-management' },
   { label: 'Payments', icon: CircleDollarSign, to: '/payments' },

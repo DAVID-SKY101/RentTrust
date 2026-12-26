@@ -20,6 +20,32 @@ function leasePayload(input) {
   }
 }
 
+async function assertUnitProperty(propertyId, unitId) {
+  const unit = requireData(await supabase
+    .from('units')
+    .select('property_id')
+    .eq('id', unitId)
+    .single())
+  if (unit.property_id !== propertyId) {
+    throw new Error('The selected unit does not belong to the selected property.')
+  }
+}
+
+async function assertNoActiveOverlap(unitId, startDate, endDate, excludeId) {
+  let query = supabase
+    .from('leases')
+    .select('id')
+    .eq('unit_id', unitId)
+    .eq('status', 'active')
+    .lte('start_date', endDate)
+    .gte('end_date', startDate)
+  if (excludeId) query = query.neq('id', excludeId)
+  const overlaps = requireData(await query.limit(1))
+  if (overlaps.length) {
+    throw new Error('This unit already has an active lease during the selected dates.')
+  }
+}
+
 export const leaseService = {
   async list() {
     return requireData(await supabase
@@ -38,17 +64,27 @@ export const leaseService = {
 
   async create(input) {
     const user = await requireUser()
+    const payload = leasePayload(input)
+    await assertUnitProperty(payload.property_id, payload.unit_id)
+    if (payload.status === 'active') {
+      await assertNoActiveOverlap(payload.unit_id, payload.start_date, payload.end_date)
+    }
     return requireData(await supabase
       .from('leases')
-      .insert({ ...leasePayload(input), created_by: user.id })
+      .insert({ ...payload, created_by: user.id })
       .select()
       .single())
   },
 
   async update(id, input) {
+    const payload = leasePayload(input)
+    await assertUnitProperty(payload.property_id, payload.unit_id)
+    if (payload.status === 'active') {
+      await assertNoActiveOverlap(payload.unit_id, payload.start_date, payload.end_date, id)
+    }
     return requireData(await supabase
       .from('leases')
-      .update(leasePayload(input))
+      .update(payload)
       .eq('id', id)
       .select()
       .single())

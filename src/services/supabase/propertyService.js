@@ -32,6 +32,14 @@ export const propertyService = {
       .single())
   },
 
+  async findByCode(code) {
+    return requireData(await supabase
+      .from('properties')
+      .select('id,name,code,address,city,state,country')
+      .eq('code', code)
+      .maybeSingle())
+  },
+
   async create(input) {
     const user = await requireUser()
     return requireData(await supabase

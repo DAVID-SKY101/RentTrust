@@ -1,6 +1,6 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-export default function FinancialOverview({ data }) {
+export default function FinancialOverview({ data, summary }) {
   return (
     <section className="panel financial-panel" id="financial-overview">
       <div className="panel-heading">
@@ -8,9 +8,9 @@ export default function FinancialOverview({ data }) {
         <button className="text-button">This month</button>
       </div>
       <div className="chart-summary">
-        <div><span>Rent collected</span><strong>₦2.90M</strong><small>+12.4%</small></div>
-        <div><span>Outstanding</span><strong>₦380K</strong><small className="warning">-8.2%</small></div>
-        <div><span>Expenses</span><strong>₦820K</strong><small>+3.1%</small></div>
+        <div><span>Rent collected</span><strong>{Number(summary?.collected || 0).toLocaleString()}</strong></div>
+        <div><span>Outstanding</span><strong>{Number(summary?.outstanding || 0).toLocaleString()}</strong></div>
+        <div><span>Expenses</span><strong>{Number(summary?.expenses || 0).toLocaleString()}</strong></div>
       </div>
       <div className="chart-box">
         <ResponsiveContainer width="100%" height="100%">

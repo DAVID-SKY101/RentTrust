@@ -4,7 +4,7 @@ export const paymentService = {
   async list() {
     return requireData(await supabase
       .from('payments')
-      .select('*')
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
       .order('created_at', { ascending: false }))
   },
 
@@ -17,7 +17,11 @@ export const paymentService = {
   },
 
   async get(id) {
-    return requireData(await supabase.from('payments').select('*').eq('id', id).single())
+    return requireData(await supabase
+      .from('payments')
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
+      .eq('id', id)
+      .single())
   },
 
   async createPending(input) {
@@ -36,7 +40,7 @@ export const paymentService = {
         notes: input.notes ?? null,
         status: 'pending',
       })
-      .select()
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
       .single())
   },
 

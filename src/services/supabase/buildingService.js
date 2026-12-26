@@ -18,6 +18,8 @@ export const buildingService = {
   },
 
   async create(input) {
+    const existing = await this.findByName(input.propertyId, input.name ?? input.building)
+    if (existing) throw new Error('A building with this name already exists for the selected property.')
     return requireData(await supabase
       .from('buildings')
       .insert({
@@ -30,6 +32,12 @@ export const buildingService = {
   },
 
   async update(id, input) {
+    if (input.propertyId) {
+      const existing = await this.findByName(input.propertyId, input.name ?? input.building)
+      if (existing && existing.id !== id) {
+        throw new Error('A building with this name already exists for the selected property.')
+      }
+    }
     return requireData(await supabase
       .from('buildings')
       .update({

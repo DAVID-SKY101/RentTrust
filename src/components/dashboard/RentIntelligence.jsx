@@ -13,7 +13,7 @@ export default function RentIntelligence({ data }) {
               </Pie>
             </PieChart>
           </ResponsiveContainer>
-          <div className="donut-center"><strong>94%</strong><span>On track</span></div>
+          <div className="donut-center"><strong>{data.find((item) => item.name === 'Paid')?.value ?? 0}%</strong><span>Paid</span></div>
         </div>
         <div className="rent-status-list">
           {data.map((item) => (
@@ -21,7 +21,7 @@ export default function RentIntelligence({ data }) {
           ))}
         </div>
       </div>
-      <div className="intelligence-note"><span>AI insight</span><p>Collections are 12% stronger than last month. Two accounts need attention.</p></div>
+      <div className="intelligence-note"><span>Live status</span><p>Calculated from the current authorised rent charges.</p></div>
     </section>
   )
 }

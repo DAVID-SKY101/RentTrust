@@ -18,14 +18,14 @@ export const rentService = {
   async list() {
     return requireData(await supabase
       .from('rent_charges')
-      .select('*')
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
       .order('due_date', { ascending: false }))
   },
 
   async listForTenant(tenantId) {
     return requireData(await supabase
       .from('rent_charges')
-      .select('*')
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
       .eq('tenant_id', tenantId)
       .order('due_date', { ascending: false }))
   },
@@ -33,7 +33,7 @@ export const rentService = {
   async listOutstanding() {
     return requireData(await supabase
       .from('rent_charges')
-      .select('*')
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
       .in('status', ['pending', 'partially_paid', 'overdue'])
       .order('due_date'))
   },
@@ -46,7 +46,7 @@ export const rentService = {
     return requireData(await supabase
       .from('rent_charges')
       .insert(rentPayload(input))
-      .select()
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
       .single())
   },
 
@@ -55,7 +55,7 @@ export const rentService = {
       .from('rent_charges')
       .update(rentPayload(input))
       .eq('id', id)
-      .select()
+      .select('*, leases(properties(name), units(unit_number)), profiles(full_name)')
       .single())
   },
 

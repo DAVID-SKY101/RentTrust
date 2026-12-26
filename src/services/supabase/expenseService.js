@@ -2,7 +2,7 @@ import { requireData, requireUser, supabase, toNumber } from './base'
 
 export const expenseService = {
   async list(propertyId) {
-    let query = supabase.from('expenses').select('*').order('expense_date', { ascending: false })
+    let query = supabase.from('expenses').select('*, properties(name), units(unit_number)').order('expense_date', { ascending: false })
     if (propertyId) query = query.eq('property_id', propertyId)
     return requireData(await query)
   },
@@ -26,7 +26,7 @@ export const expenseService = {
         expense_date: input.expenseDate ?? input.date,
         receipt_storage_path: input.receiptStoragePath ?? null,
       })
-      .select()
+      .select('*, properties(name), units(unit_number)')
       .single())
   },
 
@@ -44,7 +44,7 @@ export const expenseService = {
         receipt_storage_path: input.receiptStoragePath ?? null,
       })
       .eq('id', id)
-      .select()
+      .select('*, properties(name), units(unit_number)')
       .single())
   },
 

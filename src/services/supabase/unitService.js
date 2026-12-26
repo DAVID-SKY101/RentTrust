@@ -18,6 +18,18 @@ function unitPayload(input) {
   }
 }
 
+async function assertBuildingProperty(propertyId, buildingId) {
+  if (!buildingId) throw new Error('A building is required for this unit.')
+  const building = requireData(await supabase
+    .from('buildings')
+    .select('property_id')
+    .eq('id', buildingId)
+    .single())
+  if (building.property_id !== propertyId) {
+    throw new Error('The selected building does not belong to the selected property.')
+  }
+}
+
 export const unitService = {
   async list(propertyId) {
     let query = supabase
@@ -43,6 +55,7 @@ export const unitService = {
       if (!building) throw new Error('The selected building does not exist for this property.')
       buildingId = building.id
     }
+    await assertBuildingProperty(input.propertyId, buildingId)
     return requireData(await supabase
       .from('units')
       .insert(unitPayload({ ...input, buildingId }))
@@ -51,6 +64,7 @@ export const unitService = {
   },
 
   async update(id, input) {
+    await assertBuildingProperty(input.propertyId, input.buildingId)
     return requireData(await supabase
       .from('units')
       .update(unitPayload(input))

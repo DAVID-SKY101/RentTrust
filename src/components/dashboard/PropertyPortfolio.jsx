@@ -4,6 +4,7 @@ export default function PropertyPortfolio({ properties, onSelect }) {
   return (
     <section className="panel property-panel" id="properties">
       <div className="panel-heading"><div><span className="section-kicker">Portfolio</span><h2>Property Portfolio</h2></div><button className="text-button">View all</button></div>
+      {!properties.length && <div className="state-panel">No properties have been registered.</div>}
       <div className="property-grid">
         {properties.map((property) => (
           <button className="property-card" key={property.id} onClick={() => onSelect(property)}>
