@@ -34,7 +34,7 @@ export const maintenanceService = {
   async list(propertyId) {
     let query = supabase
       .from('maintenance_requests')
-      .select('*, properties(name), units(unit_number), profiles(full_name)')
+      .select('*, properties(name), units(unit_number), profiles!maintenance_requests_assigned_to_fkey(full_name)')
       .order('created_at', { ascending: false })
     if (propertyId) query = query.eq('property_id', propertyId)
     return requireData(await query)
@@ -53,7 +53,7 @@ export const maintenanceService = {
     return requireData(await supabase
       .from('maintenance_requests')
       .insert({ ...maintenancePayload(input), requested_by: user.id })
-      .select('*, properties(name), units(unit_number), profiles(full_name)')
+      .select('*, properties(name), units(unit_number), profiles!maintenance_requests_assigned_to_fkey(full_name)')
       .single())
   },
 
@@ -62,7 +62,7 @@ export const maintenanceService = {
       .from('maintenance_requests')
       .update(maintenancePayload(input))
       .eq('id', id)
-      .select('*, properties(name), units(unit_number), profiles(full_name)')
+      .select('*, properties(name), units(unit_number), profiles!maintenance_requests_assigned_to_fkey(full_name)')
       .single())
   },
 

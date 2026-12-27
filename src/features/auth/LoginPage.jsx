@@ -9,7 +9,13 @@ export default function LoginPage() {
   const { user, ready, signIn, signUp } = useAuth()
   const [mode, setMode] = useState('signin')
   const [showPassword, setShowPassword] = useState(false)
-  const [values, setValues] = useState({ fullName: '', email: '', password: '' })
+  const [values, setValues] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    role: 'landlord',
+    organizationCode: '',
+  })
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
@@ -31,9 +37,15 @@ export default function LoginPage() {
     setLoading(true)
     try {
       if (mode === 'signin') {
-        await signIn(values.email, values.password)
+        await signIn(values.email, values.password, values.role, values.organizationCode)
       } else {
-        const result = await signUp(values.email, values.password, values.fullName)
+        const result = await signUp(
+          values.email,
+          values.password,
+          values.fullName,
+          values.role,
+          values.organizationCode,
+        )
         if (result.user && !result.session) {
           setMessage('Account created. Check your email to confirm your address before signing in.')
           setMode('signin')
@@ -52,15 +64,23 @@ export default function LoginPage() {
         <img src={logo} alt="RentTrust" />
         <span className="section-kicker">Secure workspace</span>
         <h1>{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h1>
-        <p>{mode === 'signin' ? 'Sign in to access your RentTrust workspace.' : 'Create a tenant account. Landlord and manager roles are assigned by trusted administration.'}</p>
+        <p>{mode === 'signin' ? 'Sign in to your RentTrust workspace.' : 'Create your landlord or tenant account.'}</p>
         <div className="auth-tabs">
           <button className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setError(''); setMessage('') }}>Sign in</button>
           <button className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(''); setMessage('') }}>Create account</button>
         </div>
         <form onSubmit={submit} className="auth-form">
+          <fieldset className="role-selector">
+            <legend>Account type</legend>
+            <div>
+              <button type="button" className={values.role === 'landlord' ? 'active' : ''} onClick={() => setValues({ ...values, role: 'landlord', organizationCode: '' })}>Landlord</button>
+              <button type="button" className={values.role === 'tenant' ? 'active' : ''} onClick={() => setValues({ ...values, role: 'tenant' })}>Tenant</button>
+            </div>
+          </fieldset>
           {mode === 'signup' && <label><span>Full name</span><div><User size={16} /><input value={values.fullName} onChange={(event) => setValues({ ...values, fullName: event.target.value })} autoComplete="name" /></div></label>}
           <label><span>Email address</span><div><Mail size={16} /><input type="email" value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} autoComplete="email" /></div></label>
           <label><span>Password</span><div><LockKeyhole size={16} /><input type={showPassword ? 'text' : 'password'} value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
+          {values.role === 'tenant' && <label><span>Organisation code</span><div><User size={16} /><input value={values.organizationCode} onChange={(event) => setValues({ ...values, organizationCode: event.target.value.trim() })} placeholder="RentTrust-..." autoComplete="off" /></div></label>}
           {error && <div className="form-error"><AlertCircle size={15} />{error}</div>}
           {message && <div className="auth-message">{message}</div>}
           <button className="primary-button" disabled={loading}>{loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Create account'}</button>

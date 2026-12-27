@@ -69,19 +69,63 @@ export function AuthProvider({ children }) {
     }
   }, [refreshProfile])
 
-  async function signIn(email, password) {
+  async function signIn(email, password, role, organizationCode) {
     const result = await supabase.auth.signInWithPassword({ email, password })
     if (result.error) throw result.error
+
+    const user = result.data.user
+    if (user) {
+      const profileResult = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+      if (profileResult.error) throw profileResult.error
+
+      const actualRole = profileResult.data.role === 'property_manager' ? 'landlord' : profileResult.data.role
+      if (actualRole !== role) {
+        await supabase.auth.signOut()
+        throw new Error(`This account is registered as ${actualRole || 'another role'}, not ${role}.`)
+      }
+
+      const code = organizationCode || user.user_metadata?.organization_code
+      if (role === 'tenant' && code) {
+        const joinResult = await supabase.rpc('join_organization_by_code', {
+          p_code: code,
+          p_role: 'tenant',
+        })
+        if (joinResult.error) {
+          await supabase.auth.signOut()
+          throw joinResult.error
+        }
+      }
+    }
+
     return result.data
   }
 
-  async function signUp(email, password, fullName) {
+  async function signUp(email, password, fullName, role, organizationCode) {
     const result = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } },
+      options: {
+        data: {
+          full_name: fullName,
+          role,
+          organization_code: role === 'tenant' ? organizationCode || null : null,
+        },
+      },
     })
     if (result.error) throw result.error
+
+    if (result.data.session && role === 'tenant' && organizationCode) {
+      const joinResult = await supabase.rpc('join_organization_by_code', {
+        p_code: organizationCode,
+        p_role: 'tenant',
+      })
+      if (joinResult.error) throw joinResult.error
+    }
+
     return result.data
   }
 
