@@ -60,12 +60,20 @@ export default function Topbar({ onMenu }) {
 
   useEffect(() => {
     let active = true
-    notificationService.list().then((rows) => {
-      if (active) setNotifications(rows)
-    }).catch((error) => {
-      if (active) setNotificationsError(error.message || 'Notifications could not be loaded.')
-    })
-    return () => { active = false }
+    async function refreshNotifications() {
+      try {
+        const rows = await notificationService.list()
+        if (active) {
+          setNotifications(rows)
+          setNotificationsError('')
+        }
+      } catch (error) {
+        if (active) setNotificationsError(error.message || 'Notifications could not be loaded.')
+      }
+    }
+    void refreshNotifications()
+    const timer = window.setInterval(refreshNotifications, 20000)
+    return () => { active = false; window.clearInterval(timer) }
   }, [])
 
   return (

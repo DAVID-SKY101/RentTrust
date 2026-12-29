@@ -41,6 +41,37 @@ export const organizationService = {
     }))
   },
 
+  async listPendingTenantRequests() {
+    return requireData(await supabase.rpc('list_pending_tenant_requests'))
+  },
+
+  async getMyMembership(userId) {
+    return requireData(await supabase
+      .from('organization_members')
+      .select('id,organization_id,role,status,created_at,organizations(name)')
+      .eq('user_id', userId)
+      .eq('role', 'tenant')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle())
+  },
+
+  async approveTenant(memberId, propertyId, unitId, startDate, termMonths) {
+    return requireData(await supabase.rpc('approve_tenant_membership', {
+      p_member_id: memberId,
+      p_property_id: propertyId,
+      p_unit_id: unitId,
+      p_start_date: startDate,
+      p_term_months: Number(termMonths) || 12,
+    }))
+  },
+
+  async rejectTenant(memberId) {
+    return requireData(await supabase.rpc('reject_tenant_membership', {
+      p_member_id: memberId,
+    }))
+  },
+
   async create(input) {
     const user = await requireUser()
     return requireData(await supabase

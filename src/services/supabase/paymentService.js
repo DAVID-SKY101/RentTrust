@@ -16,21 +16,32 @@ async function attachTenantProfiles(rows) {
   }))
 }
 
+async function attachProofLinks(rows) {
+  return Promise.all(rows.map(async (row) => {
+    if (!row.proof_storage_path) return { ...row, proof_url: null }
+    const result = await supabase.storage
+      .from('payment-proofs')
+      .createSignedUrl(row.proof_storage_path, 60 * 30)
+    return { ...row, proof_url: result.error ? null : result.data.signedUrl }
+  }))
+}
+
 export const paymentService = {
   async list() {
     const rows = requireData(await supabase
       .from('payments')
       .select('*, leases(properties(name), units(unit_number))')
       .order('created_at', { ascending: false }))
-    return attachTenantProfiles(rows)
+    return attachProofLinks(await attachTenantProfiles(rows))
   },
 
   async listForTenant(tenantId) {
-    return requireData(await supabase
+    const rows = requireData(await supabase
       .from('payments')
       .select('*')
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false }))
+    return attachProofLinks(rows)
   },
 
   async get(id) {
@@ -39,7 +50,27 @@ export const paymentService = {
       .select('*, leases(properties(name), units(unit_number))')
       .eq('id', id)
       .single())
-    return (await attachTenantProfiles([row]))[0]
+    return (await attachProofLinks(await attachTenantProfiles([row])))[0]
+  },
+
+  async submitForRent(input) {
+    return requireData(await supabase.rpc('submit_rent_payment', {
+      p_rent_charge_id: input.rentChargeId,
+      p_amount: toNumber(input.amount),
+      p_method: lower(input.method),
+      p_paid_at: input.paidAt ?? new Date().toISOString(),
+      p_reference: input.reference ?? null,
+      p_proof_storage_path: input.proofStoragePath ?? null,
+      p_notes: input.notes ?? null,
+    }))
+  },
+
+  async reviewRentPayment(id, approve, reviewNote) {
+    return requireData(await supabase.rpc('review_rent_payment', {
+      p_payment_id: id,
+      p_approve: approve,
+      p_review_note: reviewNote ?? null,
+    }))
   },
 
   async createPending(input) {

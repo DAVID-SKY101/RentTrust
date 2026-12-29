@@ -21,8 +21,8 @@ export const moduleConfigs = {
     records: [],
   },
   tenants: {
-    title: 'Tenants', description: 'Manage tenant profiles, assignments and invitation status.',
-    addLabel: 'Invite tenant', icon: 'users', dataSource: 'supabase', summaries: [],
+    title: 'Tenants', description: 'Manage approved tenant profiles. New tenants sign up with your landlord code and appear in Tenant approvals.',
+    addLabel: '', icon: 'users', dataSource: 'supabase', summaries: [],
     fields: [field('name', 'Tenant name', 'text', undefined, false), field('email', 'Email address', 'email'), field('phone', 'Phone number', 'tel', undefined, false), field('emergency', 'Emergency contact', 'text', undefined, false), field('property', 'Assigned property'), field('unit', 'Assigned unit'), field('invitation', 'Invitation status', 'select', ['Pending', 'Accepted', 'Expired', 'Revoked'], false)],
     filters: ['property', 'invitation'], columns: ['name', 'email', 'phone', 'property', 'unit', 'invitation'],
     records: [],
@@ -51,7 +51,7 @@ export const moduleConfigs = {
   payments: {
     title: 'Payments', description: 'Record payments, verify references and issue receipts.', dataSource: 'supabase', allowDelete: false,
     addLabel: 'Record payment', icon: 'payments', summaries: [],
-    fields: [field('tenant', 'Tenant'), field('property', 'Property'), field('unit', 'Unit'), field('reference', 'Payment reference'), field('amount', 'Amount', 'number'), field('paymentDate', 'Payment date', 'date'), field('method', 'Payment method', 'select', ['Bank transfer', 'Card', 'Cash', 'POS']), field('status', 'Verification status', 'select', ['Pending verification', 'Confirmed', 'Rejected'])],
+    fields: [field('tenant', 'Tenant'), field('property', 'Property'), field('unit', 'Unit'), field('reference', 'Payment reference'), field('amount', 'Amount', 'number'), field('paymentDate', 'Payment date', 'date'), field('method', 'Payment method', 'select', ['Bank transfer', 'Card', 'Cash', 'POS']), field('status', 'Verification status', 'select', ['Pending', 'Confirmed', 'Rejected']), field('proof', 'Receipt or picture', 'text', undefined, false, true)],
     filters: ['status', 'method'], columns: ['tenant', 'reference', 'amount', 'paymentDate', 'method', 'status'],
     records: [],
   },

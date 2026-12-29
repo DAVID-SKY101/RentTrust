@@ -139,6 +139,13 @@
 }
 
 .auth-loading { min-height: 100vh; display: grid; place-items: center; color: #bbb6ca; background: #090812; }
+.startup-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; color: #f7f5ff; background: radial-gradient(circle at 50% 10%, rgba(139,76,246,.2), transparent 38%), #090812; }
+.startup-card { width: min(560px,100%); padding: 30px; border: 1px solid #332b55; border-radius: 15px; background: linear-gradient(145deg,#1a1631,#110f20); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.startup-card h1 { margin: 9px 0; font-size: clamp(24px,5vw,32px); }
+.startup-card p, .startup-card li { color: #bdb8cc; font-size: 13px; line-height: 1.65; }
+.startup-card ol { padding-left: 22px; }
+.startup-card code { color: #e3ceff; overflow-wrap: anywhere; }
+.startup-card .startup-note { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); color: #8f8a9f; font-size: 11px; }
 .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 10%, rgba(139,76,246,.22), transparent 38%), #090812; }
 .auth-card { width: min(420px,100%); padding: 28px; border: 1px solid #332b55; border-radius: 15px; background: linear-gradient(145deg,#1a1631,#110f20); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
 .auth-card > img { width: 176px; height: 52px; object-fit: contain; object-position: left center; margin-bottom: 25px; }
@@ -219,6 +226,48 @@
 .photo-preview-grid span { color: #bdb4d1; font-size: 8px; }
 .confirm-modal { width: min(460px,100%); }
 .delete-button { min-height: 38px; padding: 0 14px; border: 1px solid #9f4054; border-radius: 8px; color: #fff; background: #8b3044; font-size: 11px; font-weight: 700; }
+.tenant-request-list, .tenant-charge-list, .tenant-payment-history { display: grid; gap: 12px; }
+.tenant-invite-code-grid { display: grid; gap: 8px; }
+.tenant-invite-code-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid rgba(139,76,246,.22); border-radius: 9px; background: rgba(139,76,246,.06); }
+.tenant-invite-code-card div { display: grid; gap: 4px; }
+.tenant-invite-code-card span { color: var(--muted); font-size: 10px; }
+.tenant-invite-code-card strong { color: #d7c3ff; font-size: 14px; letter-spacing: .04em; }
+.tenant-request-card, .tenant-charge-card, .tenant-portal-section { padding: 16px; border: 1px solid var(--border); border-radius: 11px; background: linear-gradient(145deg,#19162d,#121020); }
+.tenant-request-summary, .tenant-section-heading, .tenant-charge-top { display: flex; align-items: center; gap: 12px; }
+.tenant-request-summary > div:nth-child(2), .tenant-charge-top > div { flex: 1; min-width: 0; }
+.tenant-request-summary h2, .tenant-section-heading h2 { margin: 4px 0; color: #f5f1ff; font-size: 17px; }
+.tenant-request-summary p, .tenant-charge-top span { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.tenant-request-fields { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-top: 16px; }
+.tenant-request-fields label, .tenant-payment-form label { display: flex; flex-direction: column; gap: 6px; color: #aaa6b9; font-size: 10px; font-weight: 700; }
+.tenant-request-fields input, .tenant-request-fields select, .tenant-payment-form input, .tenant-payment-form select, .tenant-payment-form textarea { min-height: 38px; padding: 8px 10px; border: 1px solid #37304f; border-radius: 7px; outline: 0; color: #eeeaf7; background: #131020; font-size: 11px; }
+.tenant-request-note { margin: 12px 0 4px; color: #8f8a9f; font-size: 10px; line-height: 1.6; }
+.tenant-portal { display: grid; gap: 14px; }
+.tenant-status-banner { display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid rgba(241,185,74,.28); border-radius: 9px; color: #f1d28c; background: rgba(241,185,74,.07); }
+.tenant-status-banner div { display: grid; gap: 4px; }
+.tenant-status-banner span { color: #b8ad91; font-size: 11px; line-height: 1.5; }
+.tenant-status-error { border-color: rgba(255,95,117,.25); color: #ff9aae; background: rgba(255,95,117,.07); }
+.tenant-summary { margin: 0; }
+.tenant-portal-section { display: grid; gap: 12px; }
+.tenant-section-heading { justify-content: space-between; color: #a993dc; }
+.tenant-charge-card { padding: 14px; }
+.tenant-charge-top { align-items: flex-start; }
+.tenant-charge-top strong { color: #f5f1ff; font-size: 12px; }
+.tenant-charge-values { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin: 14px 0; }
+.tenant-charge-values div { display: grid; gap: 5px; padding: 10px; border: 1px solid rgba(255,255,255,.06); border-radius: 8px; background: rgba(255,255,255,.025); }
+.tenant-charge-values span, .tenant-payment-history span { color: var(--muted); font-size: 9px; text-transform: capitalize; }
+.tenant-charge-values strong { color: #f4f0ff; font-size: 12px; }
+.tenant-pending-note { display: flex; align-items: center; gap: 7px; color: #f1d28c; font-size: 10px; }
+.tenant-payment-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.tenant-proof-field { position: relative; }
+.tenant-proof-field > span { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 8px 10px; border: 1px dashed #5c4a81; border-radius: 7px; color: #c0a8ef; background: rgba(139,76,246,.07); cursor: pointer; }
+.tenant-proof-field input { position: absolute; inset: 20px 0 0; width: 100%; opacity: 0; cursor: pointer; }
+.tenant-payment-notes, .tenant-payment-form .form-error, .tenant-payment-form .form-actions { grid-column: 1 / -1; }
+.tenant-payment-form textarea { min-height: 60px; resize: vertical; }
+.tenant-payment-history article { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.tenant-payment-history article > div { display: grid; gap: 4px; flex: 1; }
+.tenant-payment-history strong { color: #e9e5f2; font-size: 11px; text-transform: capitalize; }
+.tenant-payment-history a { color: #bda1ff; font-size: 10px; }
+.tenant-payment-history p { color: var(--muted); font-size: 10px; }
 
 @media (max-width: 900px) {
   .workspace-content { padding: 18px; }
@@ -234,6 +283,6 @@
   .summary-grid { gap: 8px; }
   .summary-card { padding: 13px; }
   .workspace-toolbar select { width: 100%; }
-  .workspace-form, .detail-grid { grid-template-columns: 1fr; }
+  .workspace-form, .detail-grid, .tenant-payment-form, .tenant-request-fields { grid-template-columns: 1fr; }
   .workspace-table td, .workspace-table th { padding: 11px; }
 }

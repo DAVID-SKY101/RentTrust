@@ -75,6 +75,8 @@ function paymentToView(row) {
       amount: row.amount,
       paymentDate: row.paid_at ?? row.created_at,
       method: row.payment_method,
+      proofUrl: row.proof_url ?? null,
+      rentChargeId: row.rent_charge_id ?? null,
       status: row.status,
     }
   }
@@ -736,20 +738,22 @@ export const realDataService = {
     }
     if (slug === 'payments') {
       const status = String(values.status ?? '').toLowerCase()
-      if (status === 'confirmed') {
-        await paymentService.confirm(id)
-        const rentChargeId = await resolveRentChargeId(
-          selected?.property,
-          selected?.unit,
-          selected?.tenant,
-        )
-        await paymentService.allocate({
-          paymentId: id,
-          rentChargeId,
-          amount: values.amount,
-        })
+      if (status === 'confirmed' || status === 'rejected') {
+        const existing = await paymentService.get(id)
+        if (existing.rent_charge_id) {
+          await paymentService.reviewRentPayment(id, status === 'confirmed')
+        } else if (status === 'confirmed') {
+          await paymentService.confirm(id)
+          const rentChargeId = await resolveRentChargeId(
+            selected?.property,
+            selected?.unit,
+            selected?.tenant,
+          )
+          await paymentService.allocate({ paymentId: id, rentChargeId, amount: values.amount })
+        } else {
+          await paymentService.reject(id)
+        }
       }
-      if (status === 'rejected') await paymentService.reject(id)
       const payment = await paymentService.get(id)
       return paymentToView(payment)
     }

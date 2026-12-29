@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertCircle, ChevronLeft, ChevronRight, Copy, Eye, FileText, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { AlertCircle, Check, ChevronLeft, ChevronRight, Copy, Eye, FileText, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { realDataService } from './realDataService'
 import { useAuth } from '../auth/authContext'
 
@@ -305,6 +305,23 @@ export default function ModulePage({ config }) {
     }
   }
 
+  async function reviewPayment(record, approve) {
+    setSaving(true)
+    setError('')
+    try {
+      const result = await realDataService.update('payments', record.id, {
+        ...record,
+        status: approve ? 'confirmed' : 'rejected',
+      }, record)
+      setRecords((current) => current.map((item) => item.id === record.id ? result : item))
+      setFeedback(approve ? 'Payment confirmed and rent balance updated.' : 'Payment rejected and tenant notified.')
+    } catch (reviewError) {
+      setError(reviewError.message || 'The payment could not be reviewed.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   function changeFilter(name, value) {
     setFilters((current) => ({ ...current, [name]: value }))
     setPage(1)
@@ -316,7 +333,7 @@ export default function ModulePage({ config }) {
         <div><span className="section-kicker">RentTrust workspace</span><h1>{config.title}</h1><p>{config.description}</p></div>
         <div className="workspace-heading-actions">
           {!readOnly && config.secondaryAddLabel && <button className="secondary-button" onClick={openSecondaryCreate}><Plus size={16} />{config.secondaryAddLabel}</button>}
-          {!readOnly && <button className="primary-button" onClick={openCreate}><Plus size={16} />{config.addLabel}</button>}
+          {!readOnly && config.addLabel && <button className="primary-button" onClick={openCreate}><Plus size={16} />{config.addLabel}</button>}
         </div>
       </div>
       <div className="live-banner">
@@ -342,12 +359,12 @@ export default function ModulePage({ config }) {
           <>
             <div className="workspace-table-wrap"><table className="workspace-table"><thead><tr>{config.columns.map((column) => <th key={column}>{column.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())}</th>)}<th>Actions</th></tr></thead><tbody>
               {visible.map((record) => <tr key={record.id}>{config.columns.map((column) => <td key={column}>{column === 'status' || column === 'occupancy' || column === 'invitation' ? <span className={`status-pill ${String(record[column]).toLowerCase().replaceAll(' ', '-')}`}>{formatValue(record[column])}</span> : formatValue(record[column])}</td>)}
-                <td><div className="row-actions"><button onClick={() => setDetail(record)} aria-label="View details"><Eye size={15} /></button>{!readOnly && <button onClick={() => openEdit(record)} aria-label="Edit"><Pencil size={15} /></button>}{!readOnly && config.allowDelete !== false && <button className="danger" onClick={() => setConfirmDelete(record)} aria-label="Delete"><Trash2 size={15} /></button>}</div></td>
+                <td><div className="row-actions"><button onClick={() => setDetail(record)} aria-label="View details"><Eye size={15} /></button>{!readOnly && config.slug === 'payments' && record.status === 'pending' && <><button onClick={() => reviewPayment(record, true)} disabled={saving} aria-label="Confirm payment"><Check size={15} /></button><button className="danger" onClick={() => reviewPayment(record, false)} disabled={saving} aria-label="Reject payment"><X size={15} /></button></>}{!readOnly && <button onClick={() => openEdit(record)} aria-label="Edit"><Pencil size={15} /></button>}{!readOnly && config.allowDelete !== false && <button className="danger" onClick={() => setConfirmDelete(record)} aria-label="Delete"><Trash2 size={15} /></button>}</div></td>
               </tr>)}
             </tbody></table></div>
             <div className="pagination"><span>{filtered.length} records · Page {page} of {pageCount}</span><div><button disabled={page === 1} onClick={() => setPage((value) => value - 1)}><ChevronLeft size={16} /></button><button disabled={page === pageCount} onClick={() => setPage((value) => value + 1)}><ChevronRight size={16} /></button></div></div>
           </>
-        ) : <div className="state-panel"><FileText size={28} /><strong>No records found</strong><span>Change filters or add a new record.</span><button className="primary-button" onClick={openCreate}><Plus size={15} />{config.addLabel}</button></div>}
+        ) : <div className="state-panel"><FileText size={28} /><strong>No records found</strong><span>Change filters or add a new record.</span>{config.addLabel && !readOnly && <button className="primary-button" onClick={openCreate}><Plus size={15} />{config.addLabel}</button>}</div>}
       </section>
 
       {formOpen && <div className="modal-backdrop" onMouseDown={() => !saving && setFormOpen(false)}><section className="modal-card workspace-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}>
@@ -371,7 +388,7 @@ export default function ModulePage({ config }) {
         </form>
       </section></div>}
 
-      {detail && <div className="modal-backdrop" onMouseDown={() => setDetail(null)}><section className="modal-card workspace-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><div className="modal-heading"><div><span className="section-kicker">Record details</span><h2>{detail.name || detail.title || detail.tenant || detail.description || detail.issue || detail.unit}</h2></div><button onClick={() => setDetail(null)}><X size={20} /></button></div><div className="detail-grid">{config.fields.map((field) => <div key={field.name}><span>{field.label}</span><strong>{formatValue(detail[field.name])}</strong></div>)}</div>{detail.code && <div className="form-actions"><button className="secondary-button" onClick={() => copyCode(detail.code)}><Copy size={15} />Copy code</button></div>}<div className="form-actions"><button className="secondary-button" onClick={() => setDetail(null)}>Close</button>{!readOnly && <button className="primary-button" onClick={() => { setDetail(null); openEdit(detail) }}>Edit record</button>}</div></section></div>}
+      {detail && <div className="modal-backdrop" onMouseDown={() => setDetail(null)}><section className="modal-card workspace-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><div className="modal-heading"><div><span className="section-kicker">Record details</span><h2>{detail.name || detail.title || detail.tenant || detail.description || detail.issue || detail.unit}</h2></div><button onClick={() => setDetail(null)}><X size={20} /></button></div><div className="detail-grid">{config.fields.map((field) => <div key={field.name}><span>{field.label}</span>{field.name === 'proof' && detail.proofUrl ? <a href={detail.proofUrl} target="_blank" rel="noreferrer">View receipt or picture</a> : <strong>{formatValue(detail[field.name])}</strong>}</div>)}</div>{detail.code && <div className="form-actions"><button className="secondary-button" onClick={() => copyCode(detail.code)}><Copy size={15} />Copy code</button></div>}<div className="form-actions"><button className="secondary-button" onClick={() => setDetail(null)}>Close</button>{!readOnly && <button className="primary-button" onClick={() => { setDetail(null); openEdit(detail) }}>Edit record</button>}</div></section></div>}
 
       {confirmDelete && <div className="modal-backdrop" onMouseDown={() => !saving && setConfirmDelete(null)}><section className="modal-card confirm-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><div className="modal-heading"><div><span className="section-kicker">Confirm deletion</span><h2>Remove record?</h2></div></div><p className="modal-intro">This deletes the record through the authenticated Supabase session and RLS.</p><div className="form-actions"><button className="secondary-button" onClick={() => setConfirmDelete(null)} disabled={saving}>Cancel</button><button className="delete-button" onClick={remove} disabled={saving}>{saving ? 'Removing...' : 'Delete record'}</button></div></section></div>}
     </main>

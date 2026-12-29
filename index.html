@@ -9,7 +9,23 @@
     <title>RentTrust — Property Management Dashboard</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="min-height:100vh;display:grid;place-items:center;padding:24px;color:#f7f5ff;background:#090812;font:14px Arial,sans-serif">
+        <section style="max-width:520px;padding:28px;border:1px solid #332b55;border-radius:14px;background:#151229">
+          <strong>Starting RentTrust…</strong>
+          <p id="startup-status" style="color:#aaa6b9;line-height:1.6">Loading the application files.</p>
+        </section>
+      </main>
+    </div>
+    <script>
+      window.setTimeout(() => {
+        if (document.documentElement.dataset.renttrustStarted === 'true') return;
+        const status = document.getElementById('startup-status');
+        if (status) {
+          status.textContent = 'The app script did not start. Check that the complete build output, including its assets folder, was deployed and that the asset requests return successfully.';
+        }
+      }, 12000);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
