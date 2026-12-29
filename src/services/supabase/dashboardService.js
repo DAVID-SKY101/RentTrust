@@ -3,6 +3,7 @@ import { leaseService } from './leaseService'
 import { maintenanceService } from './maintenanceService'
 import { propertyService } from './propertyService'
 import { rentService } from './rentService'
+import { storageService } from './storageService'
 import { unitService } from './unitService'
 
 function monthKey(value) {
@@ -82,11 +83,14 @@ export const dashboardService = {
       })),
     ].slice(0, 5)
 
-    const propertyRows = properties.map((property) => {
+    const propertyRows = await Promise.all(properties.map(async (property) => {
       const propertyUnits = units.filter((unit) => unit.property_id === property.id)
       const propertyOccupied = propertyUnits.filter((unit) => unit.status === 'occupied').length
       const images = property.property_images ?? []
       const cover = images.find((image) => image.is_cover) ?? images[0]
+      const imageUrl = cover?.storage_path
+        ? await storageService.createSignedUrl('property-images', cover.storage_path)
+        : ''
       return {
         id: property.id,
         name: property.name,
@@ -95,9 +99,9 @@ export const dashboardService = {
         units: propertyUnits.length,
         occupied: propertyOccupied,
         status: property.status,
-        image: cover?.storage_path ?? '',
+        image: imageUrl,
       }
-    })
+    }))
 
     const events = [
       ...charges

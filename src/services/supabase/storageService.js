@@ -12,4 +12,10 @@ export const storageService = {
     requireData(result)
     return path
   },
+
+  async createSignedUrl(bucket, path, expiresIn = 60 * 60) {
+    if (!path) return ''
+    const result = await supabase.storage.from(bucket).createSignedUrl(path, expiresIn)
+    return requireData(result).signedUrl
+  },
 }
